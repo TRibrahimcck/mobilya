@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çiçek Mobilya – E‑Ticaret Demo</title>
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0b1220;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(#f8fafc,#fff);color:var(--ink)}
+    a,button,input,select,textarea{font:inherit}
+    .container{max-width:1120px;margin:0 auto;padding:0 16px}
+    header{position:sticky;top:0;backdrop-filter:saturate(1.2) blur(8px);background:rgba(255,255,255,.75);border-bottom:1px solid var(--line);z-index:20}
+    .topbar{display:flex;align-items:center;gap:12px;padding:12px 0}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:36px;height:36px;border-radius:14px;background:#0f172a;color:#fff;display:grid;place-items:center}
+    .spacer{flex:1}
+    .search{position:relative;min-width:240px;width:100%}
+    .search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:12px}
+    .search .icon{position:absolute;left:10px;top:50%;transform:translateY(-50%)}
+    .filters{display:none;gap:8px}
+    @media(min-width:900px){.filters{display:flex}}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr;gap:24px;align-items:center;padding:36px 0}
+    @media(min-width:900px){.hero{grid-template-columns:1.1fr .9fr}}
+    .hero img{width:100%;height:100%;object-fit:cover;border-radius:22px;box-shadow:0 8px 30px rgba(15,23,42,.12)}
+    .btn{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer}
+    .btn.primary{background:#0f172a;color:#fff;border-color:#0f172a}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    /* Grid */
+    .grid{display:grid;grid-template-columns:1fr;gap:18px}
+    @media(min-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .2s}
+    .card:hover{box-shadow:0 10px 28px rgba(15,23,42,.08)}
+    .card .thumb{aspect-ratio:4/3;width:100%;object-fit:cover}
+    .card .body{padding:14px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .muted{color:var(--muted)}
+    .price{font-weight:700}
+
+    /* Footer */
+    footer{border-top:1px solid var(--line);background:rgba(255,255,255,.7);padding:24px 0;margin-top:40px}
+
+    /* Dialogs */
+    dialog{border:0;border-radius:20px;padding:0;max-width:720px;width:calc(100% - 24px)}
+    dialog::backdrop{background:rgba(0,0,0,.4)}
+    .d-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+    .d-body{padding:16px}
+    .cart-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty input{width:54px;text-align:center;padding:6px;border:1px solid var(--line);border-radius:8px}
+    .totals{display:flex;flex-direction:column;gap:4px;font-size:14px}
+    .totals .row{margin:2px 0}
+    .summary{background:#f1f5f9;border:1px solid var(--line);border-radius:14px;padding:10px}
+
+    /* Utilities */
+    .hidden{display:none}
+    .mt-8{margin-top:32px}
+    .mb-2{margin-bottom:8px}
+    .mb-4{margin-bottom:16px}
+    .gap-8{gap:32px}
+    .gap-4{gap:16px}
+    .w-100{width:100%}
+    .pill{padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted)}
+    .wrap{display:flex;flex-wrap:wrap;gap:8px}
+    .thumb-sm{width:80px;height:64px;object-fit:cover;border-radius:10px}
+    .actions{display:flex;gap:8px}
+    .grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:760px){.grid-2{grid-template-columns:1fr 1fr}}
+    textarea,input,select{padding:10px;border:1px solid var(--line);border-radius:12px;width:100%}
+    label{font-size:14px;font-weight:600}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="logo">🛋️</div>
+        <h1 style="margin:0;font-size:18px;font-weight:800">Çiçek Mobilya</h1>
+      </div>
+
+      <div class="filters">
+        <select id="category"></select>
+        <select id="sort">
+          <option value="popularity">Popüler</option>
+          <option value="price-asc">Fiyat (Artan)</option>
+          <option value="price-desc">Fiyat (Azalan)</option>
+          <option value="rating">Puan (Yüksek)</option>
+        </select>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="search">
+        <span class="icon">🔎</span>
+        <input id="search" placeholder="Ürün ara…" />
+      </div>
+
+      <button id="openCart" class="btn" aria-label="Sepeti aç">🛒 <span id="cartCount" class="pill">0</span></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h2 style="font-size:34px;line-height:1.2;margin:0 0 8px 0;font-weight:900">Evinize Uyan Tasarım, <span style="color:#64748b">Doğal Konfor</span></h2>
+        <p class="muted">Modern ve dayanıklı mobilyaları uygun fiyatlarla keşfedin. Hızlı kargo, kolay iade ve güvenli alışveriş.</p>
+        <div class="actions" style="margin-top:14px">
+          <a href="#urunler" class="btn primary">Ürünleri Gör</a>
+          <button class="btn" id="goSofa">Köşe Koltuklar</button>
+        </div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=1600&auto=format&fit=crop" alt="Salon mobilya" />
+    </section>
+
+    <section id="urunler" style="padding-bottom:48px">
+      <div class="row mb-2">
+        <h3 style="margin:0;font-size:18px;font-weight:800">Öne Çıkan Ürünler</h3>
+        <p id="count" class="muted" style="margin:0"></p>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container row">
+      <p class="muted">© <span id="year"></span> Çiçek Mobilya — Tüm hakları saklıdır.</p>
+      <div class="muted">Gizlilik • İade • İletişim</div>
+    </div>
+  </footer>
+
+  <!-- Sepet -->
+  <dialog id="cartDialog">
+    <div class="d-head">
+      <strong>Sepet (<span id="cartCountDialog">0</span>)</strong>
+      <div class="actions">
+        <button class="btn" id="closeCart">Kapat</button>
+      </div>
+    </div>
+    <div class="d-body">
+      <div id="cartList" class="grid" style="max-height:58vh;overflow:auto"></div>
+      <div class="mt-8">
+        <div class="totals">
+          <div class="row"><span>Ara Toplam</span><strong id="subtotal">₺0</strong></div>
+          <div class="row"><span>KDV (18%)</span><strong id="tax">₺0</strong></div>
+          <div class="row"><span>Kargo</span><strong id="shipping">₺0</strong></div>
+          <div class="row" style="font-size:16px"><span><strong>Toplam</strong></span><strong id="total">₺0</strong></div>
+        </div>
+        <div class="actions mt-8">
+          <button class="btn" id="clearCart">Sepeti Temizle</button>
+          <button class="btn primary" id="goCheckout">Ödeme Adımına Geç</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Ürün Detay -->
+  <dialog id="detailDialog">
+    <div class="d-head">
+      <strong id="detailTitle">Ürün</strong>
+      <button class="btn" id="closeDetail">Kapat</button>
+    </div>
+    <div class="d-body">
+      <div class="grid-2">
+        <img id="detailImg" alt="Ürün görseli" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px"/>
+        <div>
+          <p id="detailDesc" class="muted"></p>
+          <div class="row"><strong id="detailPrice">₺0</strong><span id="detailRating" class="pill">⭐ 0.0</span></div>
+          <div id="variantWrap" class="wrap mt-8"></div>
+          <div class="actions mt-8">
+            <button class="btn primary" id="detailAdd">Sepete Ekle</button>
+            <button class="btn" id="detailOpenCart">Sepeti Aç</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Ödeme -->
+  <dialog id="checkoutDialog">
+    <div class="d-head">
+      <strong>Ödeme & Teslimat</strong>
+      <button class="btn" id="closeCheckout">Kapat</button>
+    </div>
+    <form id="checkoutForm" class="d-body grid-2">
+      <div class="grid-2" style="grid-template-columns:1fr;gap:10px">
+        <div>
+          <label>Ad Soyad</label>
+          <input name="name" required />
+        </div>
+        <div>
+          <label>Telefon</label>
+          <input name="phone" required />
+        </div>
+        <div>
+          <label>E‑posta</label>
+          <input type="email" name="email" />
+        </div>
+        <div>
+          <label>Adres</label>
+          <textarea name="address" rows="3" required></textarea>
+        </div>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px">
+        <div style="grid-column:1 / -1"><div class="summary">Toplam Ödeme: <strong id="checkoutTotal">₺0</strong></div></div>
+        <div>
+          <label>Kart Üzerindeki İsim</label>
+          <input name="ccname" required />
+        </div>
+        <div>
+          <label>Kart Numarası</label>
+          <input name="ccnum" inputmode="numeric" placeholder="**** **** **** ****" required />
+        </div>
+        <div>
+          <label>SKT (AA/YY)</label>
+          <input name="ccexp" required />
+        </div>
+        <div>
+          <label>CVV</label>
+          <input name="cvv" inputmode="numeric" required />
+        </div>
+        <div style="grid-column:1 / -1" class="actions mt-8">
+          <button type="button" class="btn" id="backToCart">Sepete Dön</button>
+          <button class="btn primary" type="submit">Siparişi Tamamla</button>
+        </div>
+        <p class="muted" style="grid-column:1 / -1;font-size:12px">Bu bir demo formudur. Gerçek ödeme yapılmaz ve bilgiler saklanmaz.</p>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const SAMPLE_PRODUCTS = [
+      {id:"sofa-aurora",title:"Aurora Köşe Koltuk",price:24999,category:"Koltuk",rating:4.7,stock:12,thumbnail:"https://images.unsplash.com/photo-1549187774-b4e9b0445b41?q=80&w=1600&auto=format&fit=crop",images:["https://images.unsplash.com/photo-1549187774-b4e9b0445b41?q=80&w=1600&auto=format&fit=crop","https://images.unsplash.com/photo-1505691938895-1758d7feb511?q=80&w=1600&auto=format&fit=crop"],desc:"Yüksek yoğunluklu sünger, leke tutmaz kumaş ve modüler yapı. Sağ/sol yön değiştirilebilir.",variants:[{name:"Gri",sku:"AUR-GREY"},{name:"Bej",sku:"AUR-BEIGE"}]},
+      {id:"chair-nordic",title:"Nordic Ahşap Sandalye",price:2799,category:"Sandalye",rating:4.5,stock:48,thumbnail:"https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=1600&auto=format&fit=crop",images:["https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=1600&auto=format&fit=crop"],desc:"Kayın ağacı gövde, ergonomik oturum, mat vernik. 110 kg taşıma kapasitesi.",variants:[{name:"Doğal",sku:"NOR-NAT"},{name:"Ceviz",sku:"NOR-WAL"}]},
+      {id:"table-luna",title:"Luna Mermer Orta Sehpa",price:5599,category:"Sehpa",rating:4.8,stock:21,thumbnail:"https://images.unsplash.com/photo-1615529182904-14819c35db37?q=80&w=1600&auto=format&fit=crop",images:["https://images.unsplash.com/photo-1615529182904-14819c35db37?q=80&w=1600&auto=format&fit=crop"],desc:"Doğal mermer tabla, elektrostatik kaplama metal ayaklar.",variants:[{name:"Beyaz",sku:"LUN-WHT"},{name:"Siyah",sku:"LUN-BLK"}]},
+      {id:"bed-zen",title:"Zen Platform Yatak",price:18999,category:"Yatak",rating:4.6,stock:8,thumbnail:"https://images.unsplash.com/photo-1505691723518-36a5ac3b2d95?q=80&w=1600&auto=format&fit=crop",images:["https://images.unsplash.com/photo-1505691723518-36a5ac3b2d95?q=80&w=1600&auto=format&fit=crop"],desc:"Masif çam gövde, gıcırdama yapmayan konstrüksiyon, kolay kurulum.",variants:[{name:"140x200",sku:"ZEN-140"},{name:"160x200",sku:"ZEN-160"},{name:"180x200",sku:"ZEN-180"}]},
+      {id:"lamp-orbit",title:"Orbit Metal Lambader",price:1999,category:"Aydınlatma",rating:4.3,stock:35,thumbnail:"https://images.unsplash.com/photo-1501045661006-fcebe0257c3f?q=80&w=1600&auto=format&fit=crop",images:["https://images.unsplash.com/photo-1501045661006-fcebe0257c3f?q=80&w=1600&auto=format&fit=crop"],desc:"Yükseklik ayarlı gövde, E27 duy, kumaş başlık.",variants:[{name:"Siyah",sku:"ORB-BLK"},{name:"Altın",sku:"ORB-GLD"}]},
+    ];
+
+    const fmt = (n) => new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(n);
+
+    // State
+    let products = [...SAMPLE_PRODUCTS];
+    let query = "";
+    let category = "Hepsi";
+    let sort = "popularity";
+    let cart = JSON.parse(localStorage.getItem('furniture-cart')||'[]');
+    const categories = ["Hepsi", ...Array.from(new Set(products.map(p=>p.category)))]
+
+    // Elements
+    const yearEl = document.getElementById('year');
+    const gridEl = document.getElementById('grid');
+    const countEl = document.getElementById('count');
+    const searchEl = document.getElementById('search');
+    const categoryEl = document.getElementById('category');
+    const sortEl = document.getElementById('sort');
+    const cartBtn = document.getElementById('openCart');
+    const cartDlg = document.getElementById('cartDialog');
+    const cartListEl = document.getElementById('cartList');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartCountDialogEl = document.getElementById('cartCountDialog');
+    const subtotalEl = document.getElementById('subtotal');
+    const taxEl = document.getElementById('tax');
+    const shippingEl = document.getElementById('shipping');
+    const totalEl = document.getElementById('total');
+    const clearBtn = document.getElementById('clearCart');
+    const closeCartBtn = document.getElementById('closeCart');
+    const goCheckoutBtn = document.getElementById('goCheckout');
+    const checkoutDlg = document.getElementById('checkoutDialog');
+    const checkoutTotalEl = document.getElementById('checkoutTotal');
+    const closeCheckoutBtn = document.getElementById('closeCheckout');
+    const backToCartBtn = document.getElementById('backToCart');
+    const checkoutForm = document.getElementById('checkoutForm');
+
+    const detailDlg = document.getElementById('detailDialog');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailImg = document.getElementById('detailImg');
+    const detailDesc = document.getElementById('detailDesc');
+    const detailPrice = document.getElementById('detailPrice');
+    const detailRating = document.getElementById('detailRating');
+    const variantWrap = document.getElementById('variantWrap');
+    const detailAdd = document.getElementById('detailAdd');
+    const detailOpenCart = document.getElementById('detailOpenCart');
+
+    document.getElementById('goSofa').addEventListener('click',()=>{categoryEl.value='Koltuk';category='Koltuk';render()});
+
+    yearEl.textContent = new Date().getFullYear();
+    // Populate category select
+    categoryEl.innerHTML = categories.map(c=>`<option>${c}</option>`).join('');
+
+    searchEl.addEventListener('input', e=>{query = e.target.value.toLowerCase(); render()});
+    categoryEl.addEventListener('change', e=>{category = e.target.value; render()});
+    sortEl.addEventListener('change', e=>{sort = e.target.value; render()});
+
+    cartBtn.addEventListener('click', ()=>cartDlg.showModal());
+    document.getElementById('closeDetail').addEventListener('click', ()=>detailDlg.close());
+    closeCartBtn.addEventListener('click', ()=>cartDlg.close());
+    closeCheckoutBtn.addEventListener('click', ()=>checkoutDlg.close());
+    backToCartBtn.addEventListener('click', ()=>{checkoutDlg.close();cartDlg.showModal()});
+
+    clearBtn.addEventListener('click', ()=>{cart=[]; saveCart(); updateCartUI()});
+    goCheckoutBtn.addEventListener('click', ()=>{ if(cart.length===0) return; cartDlg.close(); updateCheckout(); checkoutDlg.showModal()});
+
+    checkoutForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const fd = new FormData(checkoutForm);
+      const name = fd.get('name');
+      const address = fd.get('address');
+      const phone = fd.get('phone');
+      if(!name || !address || !phone){ alert('Lütfen ad, adres ve telefon girin.'); return; }
+      const orderNo = Math.random().toString(36).slice(2,10).toUpperCase();
+      alert(`Teşekkürler ${name}! Siparişiniz alındı. Sipariş No: ${orderNo}`);
+      cart = []; saveCart(); updateCartUI(); checkoutDlg.close();
+    });
+
+    function filtered(){
+      let list = products.filter(p=> (p.title+" "+p.desc+" "+p.category).toLowerCase().includes(query));
+      if(category !== 'Hepsi') list = list.filter(p=>p.category===category);
+      if(sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+      if(sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+      if(sort==='rating') list.sort((a,b)=>b.rating-a.rating);
+      return list;
+    }
+
+    function render(){
+      const list = filtered();
+      countEl.textContent = `${list.length} ürün`;
+      gridEl.innerHTML = list.map(p=>cardHTML(p)).join('');
+      // bind buttons
+      list.forEach(p=>{
+        document.getElementById(`add-${p.id}`).addEventListener('click', ()=>addToCart(p));
+        document.getElementById(`view-${p.id}`).addEventListener('click', ()=>openDetail(p));
+      });
+    }
+
+    function cardHTML(p){
+      return `
+        <article class="card">
+          <img class="thumb" src="${p.thumbnail}" alt="${p.title}">
+          <div class="body">
+            <div class="row">
+              <h4 style="margin:0;font-weight:700">${p.title}</h4>
+              <span class="pill">⭐ ${p.rating}</span>
+            </div>
+            <p class="muted" style="margin:6px 0 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${p.desc}</p>
+            <div class="row" style="margin-top:8px">
+              <div class="price">${fmt(p.price)}</div>
+              <div class="muted" style="font-size:12px">Stok: ${p.stock}</div>
+            </div>
+            <div class="actions" style="margin-top:10px">
+              <button id="add-${p.id}" class="btn primary">Sepete Ekle</button>
+              <button id="view-${p.id}" class="btn">İncele</button>
+            </div>
+          </div>
+        </article>`
+    }
+
+    function openDetail(p){
+      detailTitle.textContent = p.title;
+      detailImg.src = (p.images && p.images[0]) || p.thumbnail;
+      detailDesc.textContent = p.desc;
+      detailPrice.textContent = fmt(p.price);
+      detailRating.textContent = `⭐ ${p.rating}`;
+      variantWrap.innerHTML = '';
+      if(p.variants && p.variants.length){
+        p.variants.forEach(v=>{
+          const b = document.createElement('button');
+          b.className='btn';
+          b.textContent = v.name;
+          b.addEventListener('click', ()=>addToCart(p, v.name));
+          variantWrap.appendChild(b);
+        })
+      }
+      detailAdd.onclick = ()=>addToCart(p);
+      detailOpenCart.onclick = ()=>{ addToCart(p); cartDlg.showModal(); detailDlg.close(); };
+      detailDlg.showModal();
+    }
+
+    function addToCart(prod, variantName){
+      const variant = variantName || (prod.variants && prod.variants[0] && prod.variants[0].name) || 'Standart';
+      const idx = cart.findIndex(x=>x.id===prod.id && x.variant===variant);
+      if(idx>-1){ cart[idx].qty += 1; }
+      else{
+        cart.push({id:prod.id,title:prod.title,price:prod.price,variant,qty:1,thumbnail:prod.thumbnail});
+      }
+      saveCart();
+      updateCartUI();
+    }
+
+    function removeFromCart(id, variant){
+      cart = cart.filter(i=> !(i.id===id && i.variant===variant));
+      saveCart(); updateCartUI();
+    }
+
+    function setQty(id, variant, qty){
+      qty = Math.max(1, Number(qty)||1);
+      cart = cart.map(i => (i.id===id && i.variant===variant) ? {...i, qty} : i);
+      saveCart(); updateCartUI();
+    }
+
+    function saveCart(){ localStorage.setItem('furniture-cart', JSON.stringify(cart)); }
+
+    function updateCartUI(){
+      const count = cart.reduce((n,i)=>n+i.qty,0);
+      cartCountEl.textContent = count;
+      cartCountDialogEl.textContent = count;
+      cartListEl.innerHTML = cart.length ? cart.map(i=>`
+        <div class="cart-item">
+          <img class="thumb-sm" src="${i.thumbnail}" alt="${i.title}">
+          <div style="flex:1">
+            <div style="font-weight:600">${i.title}</div>
+            <div class="muted" style="font-size:12px">Varyant: ${i.variant}</div>
+            <div class="price" style="margin-top:4px">${fmt(i.price)}</div>
+          </div>
+          <div class="qty">
+            <button class="btn" aria-label="Azalt" onclick="window.__dec('${i.id}','${i.variant}')">−</button>
+            <input type="number" min="1" value="${i.qty}" onchange="window.__set('${i.id}','${i.variant}', this.value)">
+            <button class="btn" aria-label="Artır" onclick="window.__inc('${i.id}','${i.variant}')">+</button>
+          </div>
+          <button class="btn" onclick="window.__del('${i.id}','${i.variant}')">Sil</button>
+        </div>`).join('') : '<p class="muted">Sepetiniz boş. Ürün eklemeye başlayın!</p>';
+
+      const subtotal = cart.reduce((s,i)=>s + i.price * i.qty, 0);
+      const shipping = (subtotal>15000 || subtotal===0) ? 0 : 199;
+      const tax = subtotal * 0.18;
+      const total = subtotal + tax + shipping;
+      subtotalEl.textContent = fmt(subtotal);
+      taxEl.textContent = fmt(tax);
+      shippingEl.textContent = shipping===0 ? 'Ücretsiz' : fmt(shipping);
+      totalEl.textContent = fmt(total);
+      checkoutTotalEl.textContent = fmt(total);
+    }
+
+    // global handlers for inline onclick in template
+    window.__del = removeFromCart;
+    window.__set = setQty;
+    window.__inc = (id,variant)=>{
+      const it = cart.find(i=>i.id===id && i.variant===variant); if(!it) return; setQty(id,variant,it.qty+1);
+    }
+    window.__dec = (id,variant)=>{
+      const it = cart.find(i=>i.id===id && i.variant===variant); if(!it) return; setQty(id,variant,it.qty-1);
+    }
+
+    // Init
+    render();
+    updateCartUI();
+  </script>
+</body>
+</html>
